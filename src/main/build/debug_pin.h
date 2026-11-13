@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <stdbool.h>
+
 #include <drivers/io_types.h>
 
 typedef struct dbgPin_s {
@@ -29,3 +31,7 @@ typedef struct dbgPin_s {
 void dbgPinInit(void);
 void dbgPinHi(int index);
 void dbgPinLo(int index);
+
+#if ENABLE_GPIO_TIMING
+bool dbgPinIsReady(void);
+#endif // ENABLE_GPIO_TIMING

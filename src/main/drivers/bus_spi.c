@@ -25,6 +25,7 @@
 #include "platform.h"
 
 #include "build/atomic.h"
+#include "build/gpio_timing.h"
 
 #ifdef USE_SPI
 
@@ -498,12 +499,18 @@ void spiSequence(const extDevice_t *dev, busSegment_t *segments)
                 // Record the dev and segments parameters in the terminating segment entry
                 endCmpSegment->u.link.dev = dev;
                 endCmpSegment->u.link.segments = segments;
+#if ENABLE_GPIO_TIMING
+                gpioTimingGyroAccepted(dev, segments);
+#endif // ENABLE_GPIO_TIMING
             }
 
             return;
         } else {
             // Claim the bus with this list of segments
             bus->curSegment = segments;
+#if ENABLE_GPIO_TIMING
+            gpioTimingGyroAccepted(dev, segments);
+#endif // ENABLE_GPIO_TIMING
         }
     }
 
@@ -520,6 +527,9 @@ void spiAbortTransfer(const extDevice_t *dev)
             return;
         }
 
+#if ENABLE_GPIO_TIMING
+        gpioTimingGyroFailed(dev);
+#endif // ENABLE_GPIO_TIMING
         spiInternalAbortDMA(dev);
 
         IOHi(dev->busType_u.spi.csnPin);
@@ -660,11 +670,20 @@ FAST_CODE void spiProcessSegmentsPolled(const extDevice_t *dev)
             IOLo(dev->busType_u.spi.csnPin);
         }
 
+#if ENABLE_GPIO_TIMING
+        const bool transferComplete =
+#endif // ENABLE_GPIO_TIMING
         spiInternalReadWriteBufPolled(
             bus->busType_u.spi.instance,
             bus->curSegment->u.buffers.txData,
             bus->curSegment->u.buffers.rxData,
             bus->curSegment->len);
+
+#if ENABLE_GPIO_TIMING
+        if (!transferComplete) {
+            gpioTimingGyroFailed(dev);
+        }
+#endif // ENABLE_GPIO_TIMING
 
         if (bus->curSegment->negateCS) {
             // Negate Chip Select

@@ -236,16 +236,30 @@ accgyro_spi_lsm6dsv16x_unittest_DEFINES = \
 
 bus_spi_unittest_SRC := \
 		$(USER_DIR)/build/atomic.c \
+		$(USER_DIR)/build/debug.c \
 		$(USER_DIR)/drivers/bus_spi.c \
 		$(USER_DIR)/drivers/accgyro/accgyro_mpu.c
 
 bus_spi_unittest_DEFINES := \
+		ENABLE_GPIO_TIMING=1 \
 		USE_SPI= \
 		USE_SPI_DEVICE_1= \
 		USE_SPI_GYRO= \
 		SPI1=0x40013000UL \
 		SPIDEV_COUNT=1 \
 		MAX_SPI_PIN_SEL=1
+
+debug_pin_nxp_unittest_SRC := \
+		$(TEST_DIR)/debug_pin_nxp_unittest_c.c
+
+debug_pin_nxp_unittest_INCLUDE_DIRS := \
+		$(ROOT)/src/platform/NXP
+
+debug_pin_nxp_unittest_DEFINES := \
+		IMXRT10XX= \
+		ENABLE_GPIO_TIMING=1 \
+		GPIO_TIMING_CONTROL_PIN=GPIO_AD_B0_14 \
+		GPIO_TIMING_ACQUISITION_PIN=GPIO_AD_B0_15
 
 battery_profile_unittest_SRC := \
 		$(USER_DIR)/sensors/battery.c \

@@ -30,6 +30,8 @@
 #include "blackbox/blackbox_fielddefs.h"
 
 #include "build/debug.h"
+#include "build/debug_pin.h"
+#include "build/gpio_timing.h"
 
 #include "cli/cli.h"
 
@@ -1515,6 +1517,10 @@ static FAST_CODE void subTaskMotorUpdate(timeUs_t currentTimeUs)
 
     mixTable(currentTimeUs);
 
+#if ENABLE_GPIO_TIMING
+    dbgPinLo(GPIO_TIMING_CONTROL);
+#endif // ENABLE_GPIO_TIMING
+
 #ifdef USE_SERVOS
     // motor outputs are used as sources for servo mixing, so motors must be calculated using mixTable() before servos.
     if (isMixerUsingServos()) {
@@ -1601,6 +1607,10 @@ FAST_CODE void taskMainPidLoop(timeUs_t currentTimeUs)
 #if ENABLE_SIMULATOR_GYROPID_SYNC
     if (lockMainPID() != 0) return;
 #endif
+
+#if ENABLE_GPIO_TIMING
+    dbgPinHi(GPIO_TIMING_CONTROL);
+#endif // ENABLE_GPIO_TIMING
 
     // DEBUG_PIDLOOP, timings for:
     // 0 - gyroUpdate()
