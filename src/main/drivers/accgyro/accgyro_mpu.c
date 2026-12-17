@@ -25,6 +25,8 @@
 
 #include "platform.h"
 
+#include "build/gpio_timing.h"
+
 #include "build/atomic.h"
 #include "build/build_config.h"
 #include "build/debug.h"
@@ -136,6 +138,10 @@ busStatus_e mpuIntCallback(uintptr_t arg)
     }
 
     gyro->dataReady = true;
+
+#if ENABLE_GPIO_TIMING
+    gpioTimingGyroComplete(&gyro->dev);
+#endif // ENABLE_GPIO_TIMING
 
     return BUS_READY;
 }

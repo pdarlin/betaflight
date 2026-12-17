@@ -1106,3 +1106,17 @@ extern struct linker_symbol __fontdata_end;
 #elif !defined(ENABLE_OSD_CANVAS_SIZE_DEBUG)
 #define ENABLE_OSD_CANVAS_SIZE_DEBUG 0
 #endif
+
+// GPIO timing is a development option. Supply both marker pins when enabled.
+#ifndef ENABLE_GPIO_TIMING
+#define ENABLE_GPIO_TIMING 0
+#endif
+
+#if ENABLE_GPIO_TIMING
+#if !defined(GPIO_TIMING_CONTROL_PIN) || !defined(GPIO_TIMING_ACQUISITION_PIN)
+#error "GPIO timing requires GPIO_TIMING_CONTROL_PIN and GPIO_TIMING_ACQUISITION_PIN"
+#endif
+#if !defined(USE_SPI_GYRO) || !defined(USE_DMA)
+#error "GPIO timing requires an SPI gyro and DMA support"
+#endif
+#endif // ENABLE_GPIO_TIMING

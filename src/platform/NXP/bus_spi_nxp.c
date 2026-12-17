@@ -30,6 +30,8 @@
 
 #include "platform.h"
 
+#include "build/gpio_timing.h"
+
 #ifdef USE_SPI
 
 #include "common/utils.h"
@@ -514,6 +516,9 @@ FAST_IRQ_HANDLER static void spiDmaErrorTerminate(const extDevice_t *dev, spiDev
 {
     busDevice_t *bus = dev->bus;
 
+#if ENABLE_GPIO_TIMING
+    gpioTimingGyroFailed(dev);
+#endif // ENABLE_GPIO_TIMING
     spiInternalAbortDMA(dev);
     IOHi(dev->busType_u.spi.csnPin);
 
@@ -709,6 +714,9 @@ FAST_CODE void spiInternalStartDMA(const extDevice_t *dev)
         if (!count) {
             // Run the list by hand, as spiWait() has no timeout; a list the engine cannot take is an error.
             spiDevice[device].errorCount++;
+#if ENABLE_GPIO_TIMING
+            gpioTimingGyroFailed(dev);
+#endif // ENABLE_GPIO_TIMING
             spiProcessSegmentsPolled(dev);
             return;
         }
@@ -719,6 +727,9 @@ FAST_CODE void spiInternalStartDMA(const extDevice_t *dev)
             // Run the list by hand instead; a refused ring is an error.
             spiDevice[device].errorCount++;
             state->chainHeld = NULL;
+#if ENABLE_GPIO_TIMING
+            gpioTimingGyroFailed(dev);
+#endif // ENABLE_GPIO_TIMING
             spiProcessSegmentsPolled(dev);
             return;
         }

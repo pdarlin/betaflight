@@ -24,6 +24,8 @@
 extern "C" {
 #include "platform.h"
 #include "target.h"
+#include "build/debug_pin.h"
+#include "build/gpio_timing.h"
 #include "drivers/accgyro/accgyro.h"
 #include "drivers/accgyro/accgyro_mpu.h"
 #include "drivers/bus.h"
@@ -42,6 +44,11 @@ int abortDmaCalls;
 int sequenceStartCalls;
 const extDevice_t *lastStartedDev;
 IO_t lastNegatedCs;
+bool polledTransferComplete;
+bool debugPinsReady;
+bool markerHigh[GPIO_TIMING_PIN_COUNT];
+int markerRises[GPIO_TIMING_PIN_COUNT];
+int markerFalls[GPIO_TIMING_PIN_COUNT];
 
 const IO_t gyroCs = (IO_t)1;
 const IO_t otherCs = (IO_t)2;
@@ -60,6 +67,8 @@ protected:
         sequenceStartCalls = 0;
         lastStartedDev = nullptr;
         lastNegatedCs = IO_NONE;
+        polledTransferComplete = true;
+        debugPinsReady = true;
 
         memset(spiBusDevice, 0, sizeof(spiBusDevice));
         memset(spiDevice, 0, sizeof(spiDevice));
@@ -71,6 +80,7 @@ protected:
         gyro.dev.busType_u.spi.csnPin = gyroCs;
         gyro.dev.callbackArg = (uintptr_t)&gyro;
         gyro.gyroModeSPI = GYRO_EXTI_INT_DMA;
+        gyro.mpuDetectionResult.sensor = ICM_45686_SPI;
         gyro.segments[0] = {.u.buffers = {txBuf, rxBuf}, 15, true, mpuIntCallback};
         gyro.segments[1] = {.u.link = {nullptr, nullptr}, 0, true, nullptr};
 
@@ -79,6 +89,8 @@ protected:
         other.busType_u.spi.csnPin = otherCs;
         otherSegments[0] = {.u.buffers = {txBuf, nullptr}, 256, true, nullptr};
         otherSegments[1] = {.u.link = {nullptr, nullptr}, 0, true, nullptr};
+
+        gpioTimingInit(&gyro);
     }
 
     bool gyroInFlight() const
@@ -174,6 +186,146 @@ TEST_F(SpiDmaRecoveryTest, GyroQueuedBehindAnotherDeviceIsNotAbandoned)
     EXPECT_EQ(&gyro.dev, otherSegments[1].u.link.dev);
 }
 
+TEST_F(SpiDmaRecoveryTest, AcceptedGyroRequestHasOneCompletionPulse)
+{
+    mpuGyroStartDmaRead(&gyro);
+    EXPECT_TRUE(markerHigh[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+
+    spiIrqHandler(&gyro.dev);
+    EXPECT_FALSE(markerHigh[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+    EXPECT_TRUE(gyro.dataReady);
+
+    gpioTimingGyroComplete(&gyro.dev);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, QueuedGyroRequestIncludesQueueDelayAndIgnoresDuplicates)
+{
+    spiSequence(&other, otherSegments);
+    for (int i = 0; i < 100; i++) {
+        mpuGyroStartDmaRead(&gyro);
+    }
+
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+    EXPECT_TRUE(markerHigh[GPIO_TIMING_ACQUISITION]);
+
+    spiIrqHandler(&other);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+    ASSERT_TRUE(gyroInFlight());
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, ActiveDuplicateDoesNotGenerateAnotherRise)
+{
+    mpuGyroStartDmaRead(&gyro);
+    spiSequence(&gyro.dev, gyro.segments);
+    mpuGyroStartDmaRead(&gyro);
+
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, SameDeviceRegisterReadDoesNotCompleteQueuedGyroPulse)
+{
+    spiSequence(&gyro.dev, otherSegments);
+    mpuGyroStartDmaRead(&gyro);
+    gpioTimingGyroComplete(&gyro.dev);
+    gpioTimingGyroFailed(&gyro.dev);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+
+    spiIrqHandler(&gyro.dev);
+    ASSERT_TRUE(gyroInFlight());
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, AbortedAcquisitionStaysHighAfterRecovery)
+{
+    mpuGyroStartDmaRead(&gyro);
+    spiAbortTransfer(&gyro.dev);
+    EXPECT_TRUE(markerHigh[GPIO_TIMING_ACQUISITION]);
+
+    mpuGyroStartDmaRead(&gyro);
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+    EXPECT_TRUE(gyro.dataReady);
+    EXPECT_FALSE(spiIsBusy(&gyro.dev));
+}
+
+TEST_F(SpiDmaRecoveryTest, AbortingUnrelatedTransferPreservesQueuedGyroPulse)
+{
+    spiSequence(&other, otherSegments);
+    mpuGyroStartDmaRead(&gyro);
+    spiAbortTransfer(&other);
+    ASSERT_TRUE(gyroInFlight());
+
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, DmaFailureSignalPreventsSuccessfulPulse)
+{
+    mpuGyroStartDmaRead(&gyro);
+    // The NXP DMA error and descriptor-failure paths send this notification.
+    gpioTimingGyroFailed(&gyro.dev);
+    spiIrqHandler(&gyro.dev);
+
+    EXPECT_TRUE(markerHigh[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+    EXPECT_TRUE(gyro.dataReady);
+}
+
+TEST_F(SpiDmaRecoveryTest, PolledFailureCannotProduceSuccessfulPulse)
+{
+    mpuGyroStartDmaRead(&gyro);
+    polledTransferComplete = false;
+    spiProcessSegmentsPolled(&gyro.dev);
+
+    EXPECT_TRUE(markerHigh[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+    EXPECT_FALSE(spiIsBusy(&gyro.dev));
+}
+
+TEST_F(SpiDmaRecoveryTest, SuccessfulPolledFallbackCompletesPulse)
+{
+    mpuGyroStartDmaRead(&gyro);
+    spiProcessSegmentsPolled(&gyro.dev);
+
+    EXPECT_EQ(1, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(1, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, MissingPinsDisableAcquisitionMarkers)
+{
+    debugPinsReady = false;
+    gpioTimingInit(&gyro);
+    mpuGyroStartDmaRead(&gyro);
+    spiIrqHandler(&gyro.dev);
+
+    EXPECT_EQ(0, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
+TEST_F(SpiDmaRecoveryTest, OtherSensorAndUnpairedCompletionDoNotGeneratePulses)
+{
+    gpioTimingGyroComplete(&gyro.dev);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+
+    gyro.mpuDetectionResult.sensor = MPU_NONE;
+    gpioTimingInit(&gyro);
+    mpuGyroStartDmaRead(&gyro);
+    spiIrqHandler(&gyro.dev);
+    EXPECT_EQ(0, markerRises[GPIO_TIMING_ACQUISITION]);
+    EXPECT_EQ(0, markerFalls[GPIO_TIMING_ACQUISITION]);
+}
+
 } // namespace
 
 extern "C" {
@@ -188,7 +340,32 @@ void spiInternalAbortDMA(const extDevice_t *) { abortDmaCalls++; }
 void spiInitDevice(spiDevice_e) {}
 void spiInternalInitStream(const extDevice_t *, volatile busSegment_t *) {}
 void spiInternalStartDMA(const extDevice_t *) {}
-bool spiInternalReadWriteBufPolled(spiResource_t *, const uint8_t *, uint8_t *, int) { return true; }
+bool spiInternalReadWriteBufPolled(spiResource_t *, const uint8_t *, uint8_t *, int) { return polledTransferComplete; }
+
+void dbgPinInit(void)
+{
+    memset(markerHigh, 0, sizeof(markerHigh));
+    memset(markerRises, 0, sizeof(markerRises));
+    memset(markerFalls, 0, sizeof(markerFalls));
+}
+
+bool dbgPinIsReady(void) { return debugPinsReady; }
+
+void dbgPinHi(int index)
+{
+    if (!markerHigh[index]) {
+        markerRises[index]++;
+    }
+    markerHigh[index] = true;
+}
+
+void dbgPinLo(int index)
+{
+    if (markerHigh[index]) {
+        markerFalls[index]++;
+    }
+    markerHigh[index] = false;
+}
 
 void IOHi(IO_t io) { lastNegatedCs = io; }
 void IOLo(IO_t) {}

@@ -22,6 +22,14 @@
 
 #include "debug.h"
 
+#if ENABLE_GPIO_TIMING
+#include "build/debug_pin.h"
+#include "build/gpio_timing.h"
+
+#include "drivers/accgyro/accgyro.h"
+#include "drivers/accgyro/accgyro_mpu.h"
+#endif // ENABLE_GPIO_TIMING
+
 int16_t debug[DEBUG16_VALUE_COUNT];
 uint8_t debugMode;
 
@@ -142,3 +150,58 @@ const char * const debugModeNames[DEBUG_COUNT] = {
     [DEBUG_AUTOPILOT_GUIDANCE] = "AUTOPILOT_GUIDANCE",
     [DEBUG_AUTOPILOT_LANDING] = "AUTOPILOT_LANDING",
 };
+
+#if ENABLE_GPIO_TIMING
+
+static FAST_DATA_ZERO_INIT const extDevice_t *timingGyroDevice;
+static FAST_DATA_ZERO_INIT const busSegment_t *timingGyroSegments;
+static FAST_DATA_ZERO_INIT volatile bool acquisitionPending;
+static FAST_DATA_ZERO_INIT volatile bool acquisitionFailed;
+
+void gpioTimingInit(const gyroDev_t *gyro)
+{
+    dbgPinInit();
+    timingGyroDevice = NULL;
+    timingGyroSegments = NULL;
+    acquisitionPending = false;
+    acquisitionFailed = false;
+
+    if (dbgPinIsReady() && gyro && gyro->mpuDetectionResult.sensor == ICM_45686_SPI) {
+        timingGyroDevice = &gyro->dev;
+        timingGyroSegments = gyro->segments;
+    }
+}
+
+// Acceptance runs in the bus atomic block. Gyro and SPI IRQs serialize the other events.
+FAST_CODE void gpioTimingGyroAccepted(const extDevice_t *dev, const busSegment_t *segments)
+{
+    if (dev != timingGyroDevice || segments != timingGyroSegments || acquisitionFailed) {
+        return;
+    }
+
+    acquisitionPending = true;
+    dbgPinHi(GPIO_TIMING_ACQUISITION);
+}
+
+static inline bool isPendingGyroTransfer(const extDevice_t *dev)
+{
+    return dev == timingGyroDevice && acquisitionPending && dev->bus->curSegment == timingGyroSegments;
+}
+
+FAST_CODE void gpioTimingGyroComplete(const extDevice_t *dev)
+{
+    if (isPendingGyroTransfer(dev) && !acquisitionFailed) {
+        acquisitionPending = false;
+        dbgPinLo(GPIO_TIMING_ACQUISITION);
+    }
+}
+
+FAST_CODE void gpioTimingGyroFailed(const extDevice_t *dev)
+{
+    if (isPendingGyroTransfer(dev)) {
+        // Keep CH2 HIGH until reboot. A failed acquisition must not look complete.
+        acquisitionFailed = true;
+    }
+}
+
+#endif // ENABLE_GPIO_TIMING

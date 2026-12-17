@@ -20,7 +20,10 @@
  */
 
 #include "platform.h"
+#include "build/build_config.h"
 #include "build/debug.h"
+#include "build/debug_pin.h"
+#include "build/gpio_timing.h"
 #include "drivers/io.h"
 
 #include "iomux_pad_def.h"
@@ -47,3 +50,48 @@ void debugInit(void)
         IOInit(io, OWNER_SWD, 0);
     }
 }
+
+#if ENABLE_GPIO_TIMING
+
+STATIC_UNIT_TESTED FAST_DATA_ZERO_INIT IO_t timingPins[GPIO_TIMING_PIN_COUNT];
+
+void dbgPinInit(void)
+{
+    const IO_t control = IOGetByTag(IO_TAG(GPIO_TIMING_CONTROL_PIN));
+    const IO_t acquisition = IOGetByTag(IO_TAG(GPIO_TIMING_ACQUISITION_PIN));
+
+    // Claim both pins or neither. Do not replace an existing resource owner.
+    if (!control || !acquisition || control == acquisition
+        || IOGetOwner(control) != OWNER_FREE || IOGetOwner(acquisition) != OWNER_FREE) {
+        return;
+    }
+
+    const IO_t pins[GPIO_TIMING_PIN_COUNT] = { control, acquisition };
+    for (unsigned i = 0; i < GPIO_TIMING_PIN_COUNT; i++) {
+        IOInit(pins[i], OWNER_PINDEBUG, i + 1);
+        IOLo(pins[i]);
+        IOConfigGPIO(pins[i], IOCFG_OUT_PP);
+        timingPins[i] = pins[i];
+    }
+}
+
+bool dbgPinIsReady(void)
+{
+    return timingPins[GPIO_TIMING_CONTROL] && timingPins[GPIO_TIMING_ACQUISITION];
+}
+
+FAST_CODE void dbgPinHi(int index)
+{
+    if ((unsigned)index < GPIO_TIMING_PIN_COUNT) {
+        IOHi(timingPins[index]);
+    }
+}
+
+FAST_CODE void dbgPinLo(int index)
+{
+    if ((unsigned)index < GPIO_TIMING_PIN_COUNT) {
+        IOLo(timingPins[index]);
+    }
+}
+
+#endif // ENABLE_GPIO_TIMING

@@ -30,6 +30,7 @@
 #include "build/build_config.h"
 #include "build/debug.h"
 #include "build/debug_pin.h"
+#include "build/gpio_timing.h"
 
 #include "cms/cms.h"
 #include "cms/cms_types.h"
@@ -421,7 +422,7 @@ void initPhase1(void)
 
     systemState |= SYSTEM_STATE_CONFIG_LOADED;
 
-#ifdef USE_DEBUG_PIN
+#if defined(USE_DEBUG_PIN) && !ENABLE_GPIO_TIMING
     dbgPinInit();
 #endif
 #ifdef USE_PINIO
@@ -1075,6 +1076,10 @@ void initPhase3(void)
 #endif
 
     debugInit();
+
+#if ENABLE_GPIO_TIMING
+    gpioTimingInit(gyroActiveDev());
+#endif // ENABLE_GPIO_TIMING
 
 #if ENABLE_UNUSED_PINS_INIT
     unusedPinsInit();
