@@ -119,3 +119,8 @@ You can find our release [here](https://github.com/betaflight/betaflight/release
 Betaflight is software that is **open source** and is available free of charge without warranty to all users.
 
 For a complete list of contributors (past and present) see [Github](https://github.com/betaflight/betaflight/graphs/contributors).
+
+
+## Fall 2026 Sensors and Drivers
+
+[Branch guide, measurements, reproduction and Spring 2027 handoff](docs/vip/README.md).

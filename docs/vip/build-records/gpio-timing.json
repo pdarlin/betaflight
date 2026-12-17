@@ -1,0 +1,202 @@
+{
+  "status": "Historical build record, portable path substitutions; not a new hardware capture",
+  "original_manifest_sha256": "1827e7077ef9a65b9fa707bfa2cb2bea33775d9a826b0905682dd51548f3cc2d",
+  "record": {
+    "source_repository": "${WINDOWS_CHECKOUT}",
+    "branch": "tropic-gpio-timing",
+    "base_firmware_commit": "f3fb13cb329b5dfdd539c46c1f978af75fd7b8c4",
+    "changes_committed": false,
+    "source_snapshot": [
+      {
+        "path": "docs/development/tropic-gpio-timing.md",
+        "sha256": "8a1b0a98d87b7d921512a0f301e2e74eb0967738fc62afbaa4be58eb37a9e7a5",
+        "tracked": false
+      },
+      {
+        "path": "src/main/build/debug.c",
+        "sha256": "47b4f76342de24b5f05c9990f56a4b4ba1c68cb93c4b9eff6fa395982e802d2a",
+        "tracked": true
+      },
+      {
+        "path": "src/main/build/debug_pin.h",
+        "sha256": "0a607f74adda18cf0f9a75eb693858bd0d3de80e9e650940eae67c58a52abb2a",
+        "tracked": true
+      },
+      {
+        "path": "src/main/build/gpio_timing.h",
+        "sha256": "3723d4f9fd6e81b73108316083b72f134f08ad2423b8ec4b6a46be59d7e43449",
+        "tracked": false
+      },
+      {
+        "path": "src/main/drivers/accgyro/accgyro_mpu.c",
+        "sha256": "55f71ea4908e78dbaf383a0db0cdd158df7e9396003a289695e67497ec9d294c",
+        "tracked": true
+      },
+      {
+        "path": "src/main/drivers/bus_spi.c",
+        "sha256": "de13f9553e09218863086641554361bc8baaefcf7e94f1fb6cc2c1ee24a8f12c",
+        "tracked": true
+      },
+      {
+        "path": "src/main/fc/core.c",
+        "sha256": "a44b6cda16d436047d93dfda5c3b4096d3b96c8ce9a1df9dabcce1546d91f459",
+        "tracked": true
+      },
+      {
+        "path": "src/main/fc/init.c",
+        "sha256": "68f71ccc4a8daf31335249905465dcbac4ed7518cabf610bb9eab628010323b8",
+        "tracked": true
+      },
+      {
+        "path": "src/main/target/common_post.h",
+        "sha256": "a8c3ecb3d43759c8bdc9e011e68a99d1ae00428f644c651c6f6414241a6ec932",
+        "tracked": true
+      },
+      {
+        "path": "src/platform/NXP/bus_spi_nxp.c",
+        "sha256": "b2005d78d30982e9ef51cde0ac2c53659ac320a13619642774ac843502ae398b",
+        "tracked": true
+      },
+      {
+        "path": "src/platform/NXP/debug.c",
+        "sha256": "1219cf217d46993a3e6f91a4475bb5018b63b157408ff571873cd344f5772500",
+        "tracked": true
+      },
+      {
+        "path": "src/test/Makefile",
+        "sha256": "47fe4104523f556047d82671f4808356ed002c08f03914a87e4c5c1aa2b698a2",
+        "tracked": true
+      },
+      {
+        "path": "src/test/unit/bus_spi_unittest.cc",
+        "sha256": "7556762e21aa6cfc3f87e4b9f24635558be63af2baa994eb115433657b3175a7",
+        "tracked": true
+      },
+      {
+        "path": "src/test/unit/debug_pin_nxp_unittest.cc",
+        "sha256": "79945a3329902a386430edb63476bb84e10f49b86568cabe1c08b5ee9888ed0f",
+        "tracked": false
+      },
+      {
+        "path": "src/test/unit/debug_pin_nxp_unittest_c.c",
+        "sha256": "dfb15c6b8b9bd1cc766fd6266c9ddeb1ebe3271f32a6a288ce57970b4c3381e5",
+        "tracked": false
+      }
+    ],
+    "snapshot_archive_sha256": "1a5ed2400c0aa0cf16f9684506ec69d32ae7253efdd1908c6eda88a831390a95",
+    "tracked_patch_sha256": "9e9b1372cb3ad00072e59550e8f82c506005d8a05ffaaa54f35d15ca9ca5d936",
+    "wsl_build_checkout": "${BUILD_HOME}/betaflight-tropic-instrumented/firmware",
+    "all_snapshot_files_match_wsl": true,
+    "board_config_commit": "43f9df5ee4adf747603b4ade0daddeab2c4b100c",
+    "board_config_checkout": "${BUILD_HOME}/betaflight-tropic-baseline/board-config",
+    "toolchain": {
+      "path": "${BUILD_HOME}/betaflight-tropic-baseline/firmware/tools/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gcc",
+      "version": "arm-none-eabi-gcc (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 13.3.1 20240614\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "dumpversion": "13.3.1",
+      "archive": "${BUILD_HOME}/betaflight-tropic-baseline/firmware/downloads/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz",
+      "archive_sha256": "95c011cee430e64dd6087c75c800f04b9c49832cc1000127a92a97f9c8d83af4",
+      "archive_md5": "0601a9588bc5b9c99ad2b56133b7f118"
+    },
+    "dependencies": [
+      {
+        "path": "src/config",
+        "intended_revision": "fe7e7d196204d7be2653956d48a372af99234516",
+        "checked_out_revision": "fe7e7d196204d7be2653956d48a372af99234516",
+        "url": "https://github.com/betaflight/config.git",
+        "tracked_status": ""
+      },
+      {
+        "path": "lib/modules/mcux-devices-rt",
+        "intended_revision": "3664324bd1240a92e05a31301f6636a7a19f01d2",
+        "checked_out_revision": "3664324bd1240a92e05a31301f6636a7a19f01d2",
+        "url": "https://github.com/nxp-mcuxpresso/mcux-devices-rt.git",
+        "tracked_status": ""
+      },
+      {
+        "path": "lib/modules/tinyusb",
+        "intended_revision": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+        "checked_out_revision": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
+        "url": "https://github.com/hathach/tinyusb.git",
+        "tracked_status": ""
+      },
+      {
+        "path": "lib/modules/dronecan/libcanard",
+        "intended_revision": "601ed35467e0ac38819df17cd7c918de19f62d58",
+        "checked_out_revision": "601ed35467e0ac38819df17cd7c918de19f62d58",
+        "url": "https://github.com/dronecan/libcanard.git",
+        "tracked_status": ""
+      },
+      {
+        "path": "lib/modules/mavlink",
+        "intended_revision": "6b4243f0e54b42ddb1e65df7a3a5e8c99d15ec1f",
+        "checked_out_revision": "6b4243f0e54b42ddb1e65df7a3a5e8c99d15ec1f",
+        "url": "https://github.com/mavlink/c_library_v2.git",
+        "tracked_status": ""
+      }
+    ],
+    "build_environment": {
+      "LC_ALL": "C",
+      "TZ": "UTC",
+      "SOURCE_DATE_EPOCH": "1794527223"
+    },
+    "enabled_options": "ENABLE_GPIO_TIMING=1 GPIO_TIMING_CONTROL_PIN=GPIO_AD_B0_14 GPIO_TIMING_ACQUISITION_PIN=GPIO_AD_B0_15",
+    "enabled_version_label": "norevision",
+    "validation": {
+      "unit_test_executables": 102,
+      "unit_tests_passed": 1528,
+      "focused_tests": 21,
+      "static_checks": "passed",
+      "enabled_build": "passed",
+      "disabled_build": "passed",
+      "nxp_placement": "passed",
+      "marker_functions_in_itcm": true,
+      "ch1_disassembly_order": "HIGH, RC processing, PID, mixTable, LOW, motor output",
+      "disabled_bin_matches_baseline_with_equal_metadata": true,
+      "reference_check_revision_override": "f3fb13cb3",
+      "baseline_checkout_and_artifact_hashes_unchanged": true,
+      "hardware_tests": "not performed",
+      "marker_cycle_cost": "not measured on hardware"
+    },
+    "host_test_dependencies": "Installed clang-18 and libclang-rt-18-dev. The latter resolved the missing profile runtime at test link time.",
+    "artifacts": [
+      {
+        "relative_path": "artifacts/disabled/betaflight_2026.12.0_MIMXRT1064_MR_VMU_TROPIC.bin",
+        "bytes": 542052,
+        "sha256": "7fc6c2ca4c6fb58bca6051a4a06bbf359a999bcb5c15aa6eb66669da55477020"
+      },
+      {
+        "relative_path": "artifacts/disabled/betaflight_2026.12.0_MIMXRT1064_MR_VMU_TROPIC.hex",
+        "bytes": 1503279,
+        "sha256": "c42897ccfda479295807e0e8bbeb09407d649f6d783579de619deb7d70456cec"
+      },
+      {
+        "relative_path": "artifacts/instrumented/betaflight_2026.12.0_MIMXRT1064_MR_VMU_TROPIC.bin",
+        "bytes": 542044,
+        "sha256": "a43ce935a839b1b3896160e3e07b73b49941fa7aeab842427c9ce00d0c325117"
+      },
+      {
+        "relative_path": "artifacts/instrumented/betaflight_2026.12.0_MIMXRT1064_MR_VMU_TROPIC.hex",
+        "bytes": 1503250,
+        "sha256": "7adf7e97156af63c3e3790a05a73e1c71a0ec9cc29b17cb1816a52048defd96d"
+      },
+      {
+        "relative_path": "artifacts/instrumented/betaflight_MIMXRT1064_MR_VMU_TROPIC.elf",
+        "bytes": 945664,
+        "sha256": "411bcdd6a0d6cd4c1eebbcf5c2946b076eb111b662a9521957adf5bcfe98680e"
+      },
+      {
+        "relative_path": "artifacts/instrumented/betaflight_MIMXRT1064_MR_VMU_TROPIC.map",
+        "bytes": 2089226,
+        "sha256": "a478dd006180663ebc42ff9597fc62bf81cfaa367b4bc4e6c4c72d850e6105cf"
+      }
+    ],
+    "unverified": [
+      "Runtime gyro detection/alignment and GYRO_EXTI_INT_DMA selection",
+      "Runtime GPIO ownership, external wiring, and physical Rev F pad behavior",
+      "Physical DMA fault injection and marker overhead",
+      "Full Rev F compatibility; pinned board header still references Rev D"
+    ],
+    "flashed": false,
+    "pushed": false
+  }
+}

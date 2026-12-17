@@ -1,0 +1,10 @@
+{
+  "filename": "betaflight-tropic-hardware-2026-11-12.zip",
+  "sha256": "26b942433dc627f103d7d26e63b5a5112da6f0de72a0ea2da5717caf9362281c",
+  "bytes": 1718727,
+  "firmware": "e1d8d27f59fa166bd637f59d465437212cdc9cdd",
+  "board_config": "43f9df5ee4adf747603b4ade0daddeab2c4b100c",
+  "compiler": "Arm GNU 15.2.rel1 / GCC 15.2.1",
+  "availability": "Preserved in original local Downloads archive; binaries excluded from source cleanup",
+  "flashed_when_prepared": false
+}
