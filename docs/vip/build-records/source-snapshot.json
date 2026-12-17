@@ -1,0 +1,81 @@
+{
+  "source_commit": "86d7cd376e9aa171618bbd77d42201c2257d52d7",
+  "original_record_status": "working tree on parent f3fb13cb3 before commit",
+  "files": [
+    {
+      "path": "docs/development/tropic-gpio-timing.md",
+      "sha256": "8a1b0a98d87b7d921512a0f301e2e74eb0967738fc62afbaa4be58eb37a9e7a5",
+      "tracked": false
+    },
+    {
+      "path": "src/main/build/debug.c",
+      "sha256": "47b4f76342de24b5f05c9990f56a4b4ba1c68cb93c4b9eff6fa395982e802d2a",
+      "tracked": true
+    },
+    {
+      "path": "src/main/build/debug_pin.h",
+      "sha256": "0a607f74adda18cf0f9a75eb693858bd0d3de80e9e650940eae67c58a52abb2a",
+      "tracked": true
+    },
+    {
+      "path": "src/main/build/gpio_timing.h",
+      "sha256": "3723d4f9fd6e81b73108316083b72f134f08ad2423b8ec4b6a46be59d7e43449",
+      "tracked": false
+    },
+    {
+      "path": "src/main/drivers/accgyro/accgyro_mpu.c",
+      "sha256": "55f71ea4908e78dbaf383a0db0cdd158df7e9396003a289695e67497ec9d294c",
+      "tracked": true
+    },
+    {
+      "path": "src/main/drivers/bus_spi.c",
+      "sha256": "de13f9553e09218863086641554361bc8baaefcf7e94f1fb6cc2c1ee24a8f12c",
+      "tracked": true
+    },
+    {
+      "path": "src/main/fc/core.c",
+      "sha256": "a44b6cda16d436047d93dfda5c3b4096d3b96c8ce9a1df9dabcce1546d91f459",
+      "tracked": true
+    },
+    {
+      "path": "src/main/fc/init.c",
+      "sha256": "68f71ccc4a8daf31335249905465dcbac4ed7518cabf610bb9eab628010323b8",
+      "tracked": true
+    },
+    {
+      "path": "src/main/target/common_post.h",
+      "sha256": "a8c3ecb3d43759c8bdc9e011e68a99d1ae00428f644c651c6f6414241a6ec932",
+      "tracked": true
+    },
+    {
+      "path": "src/platform/NXP/bus_spi_nxp.c",
+      "sha256": "b2005d78d30982e9ef51cde0ac2c53659ac320a13619642774ac843502ae398b",
+      "tracked": true
+    },
+    {
+      "path": "src/platform/NXP/debug.c",
+      "sha256": "1219cf217d46993a3e6f91a4475bb5018b63b157408ff571873cd344f5772500",
+      "tracked": true
+    },
+    {
+      "path": "src/test/Makefile",
+      "sha256": "47fe4104523f556047d82671f4808356ed002c08f03914a87e4c5c1aa2b698a2",
+      "tracked": true
+    },
+    {
+      "path": "src/test/unit/bus_spi_unittest.cc",
+      "sha256": "7556762e21aa6cfc3f87e4b9f24635558be63af2baa994eb115433657b3175a7",
+      "tracked": true
+    },
+    {
+      "path": "src/test/unit/debug_pin_nxp_unittest.cc",
+      "sha256": "79945a3329902a386430edb63476bb84e10f49b86568cabe1c08b5ee9888ed0f",
+      "tracked": false
+    },
+    {
+      "path": "src/test/unit/debug_pin_nxp_unittest_c.c",
+      "sha256": "dfb15c6b8b9bd1cc766fd6266c9ddeb1ebe3271f32a6a288ce57970b4c3381e5",
+      "tracked": false
+    }
+  ]
+}
