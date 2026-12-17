@@ -1,0 +1,28 @@
+{
+  "firmware": "betaflight",
+  "audit_date": "2026-12-17",
+  "build": "passed",
+  "hardware_actions": "none",
+  "artifacts": [
+    {
+      "file": "obj/betaflight_MIMXRT1064_MR_VMU_TROPIC.elf",
+      "bytes": 945664,
+      "sha256": "411bcdd6a0d6cd4c1eebbcf5c2946b076eb111b662a9521957adf5bcfe98680e"
+    },
+    {
+      "file": "bin/betaflight_2026.12.0_MIMXRT1064_MR_VMU_TROPIC.bin",
+      "bytes": 542044,
+      "sha256": "a43ce935a839b1b3896160e3e07b73b49941fa7aeab842427c9ce00d0c325117"
+    }
+  ],
+  "source_pin": "86d7cd376e9aa171618bbd77d42201c2257d52d7",
+  "source_equivalence": "15 WSL build mirror files and archive tree compared against source pin",
+  "board_config": "43f9df5ee4adf747603b4ade0daddeab2c4b100c",
+  "board": "MR_VMU_TROPIC / MIMXRT1064",
+  "gcc": "13.3.1",
+  "unit_tests_passed": 1528,
+  "test_executables": 102,
+  "static_checks": "passed",
+  "options": "ENABLE_GPIO_TIMING=1 GPIO_TIMING_CONTROL_PIN=GPIO_AD_B0_14 GPIO_TIMING_ACQUISITION_PIN=GPIO_AD_B0_15",
+  "limitations": "Rebuilt enabled firmware only; disabled equality is retained historical evidence. No hardware flash, capture or runtime configuration changes."
+}
